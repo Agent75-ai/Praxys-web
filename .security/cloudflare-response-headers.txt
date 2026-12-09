@@ -1,0 +1,12 @@
+# Proposed Cloudflare response-header rules. Not applied by GitHub Pages.
+# Apply the following headers to HTTPS HTML responses for praxys-consulting.com:
+Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' https://images.unsplash.com; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+# Apply HSTS after confirming reliable HTTPS for the relevant host:
+Strict-Transport-Security: max-age=86400
+# Increase HSTS to max-age=31536000 after successful HTTPS verification.
+# Avoid includeSubDomains/preload until every subdomain is verified.
+# Keep Full (strict) TLS; disable script injection/auto-optimization incompatible with CSP.
