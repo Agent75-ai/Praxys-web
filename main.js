@@ -236,8 +236,17 @@ const COPY = {
   }
 };
 
-function lang(){return localStorage.getItem('selectedLanguage') || document.documentElement.lang || 'es'}
+function lang(){return (localStorage.getItem('selectedLanguage') || document.documentElement.lang)==='en' ? 'en' : 'es'}
 function copy(){return COPY[lang()] || COPY.es}
+function safePaperLink(value){
+  if(typeof value!=='string') return '#';
+  try {
+    const url=new URL(value,window.location.href);
+    const root=new URL('papers/',window.location.href);
+    if(url.origin!==root.origin || url.protocol!=='https:' || !url.pathname.startsWith(root.pathname) || !/\.pdf$/i.test(url.pathname) || url.search || url.hash) return '#';
+    return url.pathname;
+  } catch { return '#'; }
+}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function setDual(el, es, en){ if(!el) return; el.setAttribute('data-es', es); el.setAttribute('data-en', en); el.innerHTML = lang()==='en' ? en : es; }
 
@@ -296,10 +305,8 @@ function ensureStyles(){
 function updateNav(){
   const menu=document.getElementById('nav-menu'); if(!menu) return;
   const c=copy();
-  const admin=menu.querySelector('.admin-btn')?.closest('li') || menu.querySelector('#admin-toggle')?.closest('li');
   menu.innerHTML='';
   c.nav.forEach(([label,href])=>{const li=document.createElement('li');li.innerHTML=`<a href="${href}" data-es="${esc((COPY.es.nav.find(x=>x[1]===href)||[label])[0])}" data-en="${esc((COPY.en.nav.find(x=>x[1]===href)||[label])[0])}">${esc(label)}</a>`;menu.appendChild(li)});
-  if(admin) menu.appendChild(admin);
 }
 
 let heroTimer=null;
@@ -366,7 +373,7 @@ function updateContact(){
 }
 function ensureWhatsApp(){
   if(document.querySelector('.praxys-whatsapp-float')) return;
-  const a=document.createElement('a');a.className='praxys-whatsapp-float';a.href=PRAXYS_WA;a.target='_blank';a.rel='noopener';a.textContent='WA';document.body.appendChild(a);
+  const a=document.createElement('a');a.className='praxys-whatsapp-float';a.href=PRAXYS_WA;a.target='_blank';a.rel='noopener noreferrer';a.textContent='WA';document.body.appendChild(a);
 }
 function ensureVisible(){document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'))}
 
@@ -383,7 +390,7 @@ async function renderPapers(){
     cont.innerHTML=data.articles.slice().sort((a,b)=>String(b.year||'').localeCompare(String(a.year||''))).map(p=>{
       const title=isEn?(p.title_en||p.title):(p.title||p.title_en); const desc=isEn?(p.desc_en||p.desc):(p.desc||p.desc_en); const type=isEn?(p.type_en||p.type):(p.type||p.type_en); const btn=isEn?'Download PDF':'Descargar PDF';
       const tags=(p.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('');
-      return `<article class="paper-card reveal"><div class="paper-meta"><span>${esc(p.year)}</span><span>${esc(type)}</span></div><h3>${esc(title)}</h3><p class="paper-venue">${esc(p.venue)}</p><p class="paper-desc">${esc(desc)}</p><div class="paper-tags">${tags}</div><a class="paper-download" href="${esc(p.link||'#')}" target="_blank" rel="noopener">${btn}</a></article>`;
+      return `<article class="paper-card reveal"><div class="paper-meta"><span>${esc(p.year)}</span><span>${esc(type)}</span></div><h3>${esc(title)}</h3><p class="paper-venue">${esc(p.venue)}</p><p class="paper-desc">${esc(desc)}</p><div class="paper-tags">${tags}</div><a class="paper-download" href="${esc(safePaperLink(p.link))}" target="_blank" rel="noopener noreferrer">${btn}</a></article>`;
     }).join('');
   }catch(e){console.warn('No se pudieron cargar papers', e)}
 }
