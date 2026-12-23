@@ -1,12 +1,17 @@
-# Proposed Cloudflare response-header rules. Not applied by GitHub Pages.
-# Apply the following headers to HTTPS HTML responses for praxys-consulting.com:
-Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' https://images.unsplash.com; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+# Plantilla para el proveedor HTTPS del dominio de Praxys.
+# Requiere configuración en el servidor. GitHub Pages no aplica este archivo.
+# Limitar las reglas a praxys-consulting.com y www.praxys-consulting.com.
+# Conservar el HTTPS estricto y el tiempo de HSTS vigente si ya es mayor.
+# Usar en las respuestas HTML, incluidos los errores.
+Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
 X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
-Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-# Apply HSTS after confirming reliable HTTPS for the relevant host:
-Strict-Transport-Security: max-age=86400
-# Increase HSTS to max-age=31536000 after successful HTTPS verification.
-# Avoid includeSubDomains/preload until every subdomain is verified.
-# Keep Full (strict) TLS; disable script injection/auto-optimization incompatible with CSP.
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+Cross-Origin-Opener-Policy: same-origin
+
+# Usar en todas las respuestas HTTPS tras verificar los tipos MIME y TLS.
+X-Content-Type-Options: nosniff
+# Mantener el HSTS válido del sitio. Si se reemplaza el proveedor, verificar
+# la renovación de TLS antes de ampliar la duración a un año.
+# Strict-Transport-Security: max-age=31536000
+# Evitar la inyección automática de scripts y la modificación del CSS con SRI.

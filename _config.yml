@@ -1,0 +1,10 @@
+exclude:
+  - .github
+  - .security
+  - content.js
+  - language.js
+  - main.js
+  - professional-site.js
+  - styles.css
+  - content.json
+  - papers/README.md
