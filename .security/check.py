@@ -250,6 +250,12 @@ def production(css, photos):
     for path in sorted({"admin.js"} | {p for p in ARCHIVED if p.endswith(".js")}):
         verify_removed(opener, path)
     print("Retired JS files are not served.")
+    if headers.get("cf-ray"):
+        print("HTTPS response handled by Cloudflare.")
+    elif headers.get("Server", "").lower() == "github.com":
+        print("HTTPS response identifies GitHub Pages.")
+    else:
+        print("HTTPS response provider not identified.")
     pending = perimeter(headers)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
