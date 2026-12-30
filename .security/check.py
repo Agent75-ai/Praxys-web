@@ -204,11 +204,11 @@ def verify_removed(opener, path):
         require(e.code in {404, 410}, "Unexpected response for retired file")
 
 
-def perimeter(headers):
+def perimeter(headers, page="index.html"):
     hsts = headers.get("Strict-Transport-Security", "")
     age = re.search(r"(?:^|;)\s*max-age\s*=\s*(\d+)\s*(?:;|$)", hsts, re.I)
     require(age and int(age[1]) > 0, "HTTPS transport policy missing or disabled")
-    print(f"Verified HSTS, max-age {int(age[1])} seconds")
+    print(f"Verified HSTS, max-age {int(age[1])} seconds on {page}")
     pending = []
     for name, value in {"X-Frame-Options": "deny", "X-Content-Type-Options": "nosniff",
                         "Referrer-Policy": "no-referrer"}.items():
@@ -217,10 +217,10 @@ def perimeter(headers):
     if directives(headers.get("Content-Security-Policy", "")).get("frame-ancestors") != "'none'":
         pending.append("CSP frame-ancestors")
     permissions = headers.get("Permissions-Policy", "").lower().replace(" ", "").split(",")
-    if not all(feature + "=()" in permissions for feature in ("camera", "microphone", "geolocation", "payment")):
+    if not all(feature + "=()" in permissions for feature in ("camera", "microphone", "geolocation", "payment", "usb")):
         pending.append("Permissions-Policy")
     for name in pending:
-        print("::warning::Pending server setting: " + name)
+        print(f"::warning::Pending server setting: {name} ({page})")
     return pending
 
 
@@ -242,7 +242,7 @@ def production(css, photos):
     for alias in ("http://" + HOST + "/", "https://www." + HOST + "/"):
         verify_file(opener, alias, "text/html", home)
     print("HTTPS, canonical redirects and live homepage bytes verified.")
-    verify_file(opener, SITE + "/404.html", "text/html", (ROOT / "404.html").read_bytes())
+    error_headers = verify_file(opener, SITE + "/404.html", "text/html", (ROOT / "404.html").read_bytes())
     verify_file(opener, SITE + style_url(css), "text/css", css)
     for path in photos:
         verify_file(opener, SITE + "/" + path, "image/webp", (ROOT / path).read_bytes())
@@ -256,7 +256,7 @@ def production(css, photos):
         print("HTTPS response identifies GitHub Pages.")
     else:
         print("HTTPS response provider not identified.")
-    pending = perimeter(headers)
+    pending = sorted(set(perimeter(headers)) | set(perimeter(error_headers, "404.html")))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as out:

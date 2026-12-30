@@ -1,0 +1,49 @@
+{
+  "name": "Praxys - Cabeceras HTTPS",
+  "kind": "zone",
+  "phase": "http_response_headers_transform",
+  "rules": [
+    {
+      "ref": "praxys_mime",
+      "description": "Praxys - Tipos MIME",
+      "enabled": true,
+      "expression": "(ssl and http.host in {\"praxys-consulting.com\" \"www.praxys-consulting.com\"})",
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "X-Content-Type-Options": {
+            "operation": "set",
+            "value": "nosniff"
+          }
+        }
+      }
+    },
+    {
+      "ref": "praxys_html",
+      "description": "Praxys - Proteccion de HTML",
+      "enabled": true,
+      "expression": "(ssl and http.host in {\"praxys-consulting.com\" \"www.praxys-consulting.com\"}) and (http.response.content_type.media_type eq \"text/html\")",
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "Content-Security-Policy": {
+            "operation": "set",
+            "value": "default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+          },
+          "X-Frame-Options": {
+            "operation": "set",
+            "value": "DENY"
+          },
+          "Referrer-Policy": {
+            "operation": "set",
+            "value": "no-referrer"
+          },
+          "Permissions-Policy": {
+            "operation": "set",
+            "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+          }
+        }
+      }
+    }
+  ]
+}
